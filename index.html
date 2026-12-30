@@ -1,0 +1,24 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>FOCUS POCKET</title>
+<style>*{box-sizing:border-box}body{font:17px/1.45 system-ui;margin:0;background:#edf3f4;color:#153447}main{margin:32px auto;max-width:450px;padding:18px}article{background:white;padding:22px;border-radius:21px;box-shadow:0 7px 24px #1232}strong{color:#067066;letter-spacing:2px}h1{font-size:31px;line-height:1.1}button,select,input{width:100%;font:inherit;border-radius:10px;border:1px solid #648490;padding:12px;color:inherit;margin:7px 0 16px;background:white}button{cursor:pointer;background:#075c59;color:white;border:none;font-weight:600}button:focus-visible{outline:4px solid #ba570a}small{display:block;margin:15px 0}output{font-size:46px;font-weight:700;display:block;margin:20px 0}p{color:#34596a}aside{padding:15px;background:#e2f6ed;border-radius:12px;margin:8px 0 18px}</style>
+<main><strong>FOCUS POCKET</strong><small>Study timer / 01</small><article id=panel></article><small>Practice version · Device only</small></main>
+<script>const panel=document.querySelector('article')
+function show(s){panel.innerHTML=s;panel.querySelector('h1').tabIndex=-1;panel.querySelector('h1').focus()}
+let tick,task='',deadline,remaining=0
+function start(){
+ show('<h1>One small task</h1><form><label>What will you finish?<input required maxlength=48 placeholder="Outline my lab report"></label><label>Time available<select><option value=300>5 minutes</option><option value=600>10 minutes</option></select></label><button>Start focus</button></form>')
+ panel.querySelector('form').onsubmit=e=>{e.preventDefault();task=panel.querySelector('input').value.trim();if(!task){panel.querySelector('input').focus();return}remaining=+panel.querySelector('select').value;run()}
+}
+function run(){
+ deadline=Date.now()+remaining*1000
+ show('<h1>In focus</h1><p></p><output></output><button onclick="pause()">Pause</button><button onclick="finish()">Finish early</button>')
+ panel.querySelector('p').textContent=task
+ tick=setInterval(update,250);update()
+}
+function update(){
+ remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+ panel.querySelector('output').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')
+ if(!remaining)finish()
+}
+function pause(){clearInterval(tick);update();if(remaining)show('<h1>Paused</h1><aside>'+remaining+' seconds left</aside><button onclick="run()">Resume</button><button onclick="finish()">Finish early</button>')}
+function finish(){clearInterval(tick);show('<h1>Session ended</h1><p></p><aside>What is the next action you can take?</aside><button onclick="start()">New session</button>');panel.querySelector('p').textContent=task}
+start()</script></html>
